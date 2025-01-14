@@ -148,12 +148,16 @@ class Test(object):
             self.result['time'] = dt.utcnow().isoformat()
             start_weight = read_weight(sio, ser)
             for command, name in ((self.forward, 'F'), (self.back, 'R')):
-                drain(sio, ser)
+                weight_before = read_weight(sio, ser)
                 log.debug('sending "{}"'.format(command))
                 printer.send(command)
                 time.sleep(self.duration + self.wait_s)
-                mn, mx = read_weights(sio, ser)
-                delta = mx - mn
+                weight_after = read_weight(sio, ser)
+                self.result['T{:03}_{}_before'.format(rep, name)] = weight_before
+                self.result['T{:03}_{}_after'.format(rep, name)] = weight_after
+                mn = min(weight_before, weight_after)
+                mx = max(weight_before, weight_after)
+                delta = weight_after - weight_before
                 log.debug('mn = {}, mx = {}, delta = {}'.format(mn, mx, delta))
                 self.result['T{:03}_{}_n'.format(rep, name)] = mn
                 self.result['T{:03}_{}_x'.format(rep, name)] = mx
